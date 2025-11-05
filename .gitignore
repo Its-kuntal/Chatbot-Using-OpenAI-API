@@ -1,0 +1,23 @@
+.DS_store
+venv/
+__pycache__/
+.vscode/
+.ipynb_checkpoints
+Icon?
+Venv
+
+# Environment variables
+.env
+
+# Python cache
+*.py[cod]
+*$py.class
+
+# Virtual environment
+env/
+ENV/
+
+# IDE
+.idea/
+*.swp
+*.swo

@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AI ChatBot - Powered by OpenAI</title>
+    <meta charset="UTF-8">
+    <meta name="description" content="Modern AI ChatBot powered by OpenAI">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 20px 30px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 100;
+        }
+
+        .header-title {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .header-title i {
+            font-size: 32px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header-subtitle {
+            font-size: 12px;
+            color: #666;
+            font-weight: 500;
+            background: #f0f0f0;
+            padding: 5px 12px;
+            border-radius: 20px;
+        }
+
+        .chat-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            max-width: 1200px;
+            width: 100%;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 30px;
+            background: #f7f9fc;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .messages::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .messages::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+
+        .messages::-webkit-scrollbar-thumb {
+            background: #667eea;
+            border-radius: 10px;
+        }
+
+        .messages::-webkit-scrollbar-thumb:hover {
+            background: #764ba2;
+        }
+
+        .message {
+            display: flex;
+            gap: 15px;
+            animation: fadeInUp 0.3s ease-out;
+            align-items: flex-start;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-size: 18px;
+        }
+
+        .message.user-message {
+            flex-direction: row-reverse;
+        }
+
+        .message.user-message .message-icon {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .message.bot-message .message-icon {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+
+        .message-content {
+            max-width: 70%;
+            padding: 15px 20px;
+            border-radius: 18px;
+            font-size: 15px;
+            line-height: 1.6;
+            word-wrap: break-word;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        .message.user-message .message-content {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-bottom-right-radius: 4px;
+        }
+
+        .message.bot-message .message-content {
+            background: white;
+            color: #333;
+            border-bottom-left-radius: 4px;
+            border: 1px solid #e0e0e0;
+        }
+
+        .input-container {
+            padding: 20px 30px 30px;
+            background: white;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        .input-wrapper {
+            display: flex;
+            gap: 12px;
+            align-items: flex-end;
+            max-width: 100%;
+            background: #f7f9fc;
+            border-radius: 24px;
+            padding: 8px 8px 8px 20px;
+            border: 2px solid #e0e0e0;
+            transition: all 0.3s ease;
+        }
+
+        .input-wrapper:focus-within {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .input-wrapper textarea {
+            flex: 1;
+            border: none;
+            background: transparent;
+            resize: none;
+            font-size: 15px;
+            font-family: 'Inter', sans-serif;
+            color: #333;
+            outline: none;
+            max-height: 120px;
+            overflow-y: auto;
+            padding: 8px 0;
+        }
+
+        .input-wrapper textarea::placeholder {
+            color: #999;
+        }
+
+        .input-wrapper textarea::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .input-wrapper textarea::-webkit-scrollbar-thumb {
+            background: #667eea;
+            border-radius: 10px;
+        }
+
+        .send-button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+
+        .send-button:hover:not(:disabled) {
+            transform: scale(1.1);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .send-button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .typing-indicator {
+            display: none;
+            align-items: center;
+            gap: 15px;
+            padding: 15px 20px;
+        }
+
+        .typing-indicator.active {
+            display: flex;
+        }
+
+        .typing-dots {
+            display: flex;
+            gap: 5px;
+        }
+
+        .typing-dots span {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #667eea;
+            animation: typing 1.4s infinite;
+        }
+
+        .typing-dots span:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .typing-dots span:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes typing {
+            0%, 60%, 100% {
+                transform: translateY(0);
+            }
+            30% {
+                transform: translateY(-10px);
+            }
+        }
+
+        .welcome-message {
+            text-align: center;
+            padding: 60px 20px;
+            color: #666;
+        }
+
+        .welcome-message i {
+            font-size: 64px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 20px;
+        }
+
+        .welcome-message h2 {
+            font-size: 28px;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .welcome-message p {
+            font-size: 16px;
+            color: #666;
+        }
+
+        /* File Upload Styles */
+        .attach-button {
+            background: transparent;
+            border: none;
+            color: #667eea;
+            font-size: 22px;
+            cursor: pointer;
+            padding: 8px;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .attach-button:hover {
+            color: #764ba2;
+            transform: scale(1.1);
+        }
+
+        #fileInput {
+            display: none;
+        }
+
+        .file-preview {
+            display: none;
+            padding: 10px 15px;
+            background: #f0f0f0;
+            border-radius: 12px;
+            margin-bottom: 10px;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .file-preview.active {
+            display: flex;
+        }
+
+        .file-preview-info {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .file-preview-icon {
+            font-size: 24px;
+            color: #667eea;
+        }
+
+        .file-preview-details {
+            flex: 1;
+        }
+
+        .file-preview-name {
+            font-size: 14px;
+            font-weight: 600;
+            color: #333;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .file-preview-size {
+            font-size: 12px;
+            color: #666;
+        }
+
+        .file-preview-remove {
+            background: #ff4757;
+            color: white;
+            border: none;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .file-preview-remove:hover {
+            background: #ff3838;
+            transform: scale(1.1);
+        }
+
+        .file-preview-image {
+            max-width: 150px;
+            max-height: 150px;
+            border-radius: 8px;
+            margin-top: 10px;
+        }
+
+        .message-image {
+            max-width: 300px;
+            max-height: 300px;
+            border-radius: 12px;
+            margin-top: 10px;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+
+        .message-image:hover {
+            transform: scale(1.02);
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 20px;
+            }
+
+            .message-content {
+                max-width: 85%;
+            }
+
+            .welcome-message h2 {
+                font-size: 22px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-title">
+            <i class="fas fa-robot"></i>
+            <h1>Guidon ChatBot</h1>
+        </div>
+        <div class="header-subtitle">
+            <i class="fas fa-circle" style="color: #10b981; font-size: 8px;"></i> Powered by AI
+        </div>
+    </div>
+
+    <div class="chat-container">
+        <div class="messages" id="messages">
+            <div class="welcome-message">
+                <i class="fas fa-comments"></i>
+                <h2>Welcome to AI ChatBot!</h2>
+                <p>Start a conversation by typing a message below</p>
+            </div>
+        </div>
+
+        <div class="typing-indicator" id="typingIndicator">
+            <div class="message-icon" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); color: white;">
+                <i class="fas fa-robot"></i>
+            </div>
+            <div class="typing-dots">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+
+        <div class="input-container">
+            <form id="chatForm" enctype="multipart/form-data">
+                <!-- File Preview Area -->
+                <div class="file-preview" id="filePreview">
+                    <div class="file-preview-info">
+                        <i class="file-preview-icon fas fa-file"></i>
+                        <div class="file-preview-details">
+                            <div class="file-preview-name" id="fileName">file.pdf</div>
+                            <div class="file-preview-size" id="fileSize">0 KB</div>
+                        </div>
+                    </div>
+                    <button type="button" class="file-preview-remove" id="removeFile">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div id="imagePreviewContainer"></div>
+                
+                <!-- Input Area -->
+                <div class="input-wrapper">
+                    <button type="button" class="attach-button" id="attachButton" title="Attach image or PDF">
+                        <i class="fas fa-paperclip"></i>
+                    </button>
+                    <input type="file" id="fileInput" name="file" accept=".jpg,.jpeg,.png,.gif,.webp,.pdf">
+                    <textarea 
+                        name="message" 
+                        id="messageInput"
+                        placeholder="Type your message or attach an image/PDF..."
+                        autocomplete="off" 
+                        autofocus
+                        rows="1"
+                    ></textarea>
+                    <button type="submit" class="send-button" id="sendButton">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+    <script>
+        let selectedFile = null;
+        let filePreviewImageSrc = null;
+
+        // Function to enable or disable input elements
+        function toggleInputElements(disabled) {
+            $('#messageInput').prop('disabled', disabled);
+            $('#sendButton').prop('disabled', disabled);
+            $('#attachButton').prop('disabled', disabled);
+            
+            if (disabled) {
+                $('#typingIndicator').addClass('active');
+            } else {
+                $('#typingIndicator').removeClass('active');
+                $('#messageInput').focus();
+            }
+        }
+
+        // Function to adjust textarea height based on content
+        function adjustTextareaHeight() {
+            var textarea = $('#messageInput')[0];
+            textarea.style.height = 'auto';
+            textarea.style.height = Math.min(textarea.scrollHeight, 120) + 'px';
+        }
+
+        // Function to scroll to bottom
+        function scrollToBottom() {
+            var messagesDiv = $('#messages')[0];
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        }
+
+        // Function to format file size
+        function formatFileSize(bytes) {
+            if (bytes < 1024) return bytes + ' B';
+            if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+            return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+        }
+
+        // Function to add message to chat
+        function addMessage(content, isUser, imageData = null) {
+            // Remove welcome message if it exists
+            $('.welcome-message').remove();
+
+            var messageClass = isUser ? 'user-message' : 'bot-message';
+            var icon = isUser ? '<i class="fas fa-user"></i>' : '<i class="fas fa-robot"></i>';
+            
+            var imageHTML = '';
+            if (imageData) {
+                imageHTML = `<br><img src="${imageData}" class="message-image" alt="Uploaded image">`;
+            }
+            
+            var messageHTML = `
+                <div class="message ${messageClass}">
+                    <div class="message-icon">${icon}</div>
+                    <div class="message-content">${content.replace(/\n/g, '<br>')}${imageHTML}</div>
+                </div>
+            `;
+            
+            $('#messages').append(messageHTML);
+            scrollToBottom();
+        }
+
+        // Handle attach button click
+        $('#attachButton').click(function() {
+            $('#fileInput').click();
+        });
+
+        // Handle file selection
+        $('#fileInput').change(function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                selectedFile = file;
+                const fileExt = file.name.split('.').pop().toLowerCase();
+                const fileIcon = fileExt === 'pdf' ? 'fa-file-pdf' : 'fa-image';
+                
+                $('#fileName').text(file.name);
+                $('#fileSize').text(formatFileSize(file.size));
+                $('.file-preview-icon').removeClass().addClass('file-preview-icon fas ' + fileIcon);
+                $('#filePreview').addClass('active');
+                
+                // Show image preview if it's an image
+                if (['jpg', 'jpeg', 'png', 'gif', 'webp'].includes(fileExt)) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        filePreviewImageSrc = e.target.result;
+                        $('#imagePreviewContainer').html(`<img src="${e.target.result}" class="file-preview-image" style="display:block;">`);
+                    };
+                    reader.readAsDataURL(file);
+                } else {
+                    $('#imagePreviewContainer').empty();
+                    filePreviewImageSrc = null;
+                }
+            }
+        });
+
+        // Handle file removal
+        $('#removeFile').click(function() {
+            selectedFile = null;
+            filePreviewImageSrc = null;
+            $('#fileInput').val('');
+            $('#filePreview').removeClass('active');
+            $('#imagePreviewContainer').empty();
+        });
+
+        // Handle form submission
+        $('#chatForm').submit(function (e) {
+            e.preventDefault();
+            var userMessage = $('#messageInput').val().trim();
+            
+            // Require either message or file
+            if (userMessage === '' && !selectedFile) {
+                return;
+            }
+            
+            // Set default message if only file is selected
+            if (userMessage === '' && selectedFile) {
+                const fileExt = selectedFile.name.split('.').pop().toLowerCase();
+                userMessage = fileExt === 'pdf' ? 'Please analyze this PDF document.' : 'What do you see in this image?';
+            }
+
+            // Add user message with image preview if applicable
+            addMessage(userMessage, true, filePreviewImageSrc);
+
+            // Prepare form data
+            var formData = new FormData();
+            formData.append('prompt', userMessage);
+            if (selectedFile) {
+                formData.append('file', selectedFile);
+            }
+
+            // Clear input and reset
+            $('#messageInput').val('');
+            adjustTextareaHeight();
+            $('#filePreview').removeClass('active');
+            $('#imagePreviewContainer').empty();
+            selectedFile = null;
+            filePreviewImageSrc = null;
+            $('#fileInput').val('');
+
+            // Disable input while processing
+            toggleInputElements(true);
+
+            // Send message to server
+            $.ajax({
+                url: '/chat',
+                type: 'POST',
+                data: formData,
+                processData: false,
+                contentType: false,
+                success: function(response) {
+                    if (response.startsWith("Error:") || response === "Something went wrong") {
+                        addMessage("I apologize, but something went wrong. Please try again.", false);
+                    } else {
+                        addMessage(response, false);
+                    }
+                },
+                error: function(xhr, status, error) {
+                    console.error('Error:', error);
+                    addMessage("I'm having trouble connecting. Please check your connection and try again.", false);
+                },
+                complete: function() {
+                    toggleInputElements(false);
+                }
+            });
+        });
+
+        // Handle Enter and Shift+Enter
+        $('#messageInput').on('keydown', function(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                $('#chatForm').submit();
+            }
+        });
+
+        // Auto-resize textarea as user types
+        $('#messageInput').on('input', function() {
+            adjustTextareaHeight();
+        });
+
+        // Initialize
+        adjustTextareaHeight();
+    </script>
+</body>
+</html>
